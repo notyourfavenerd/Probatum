@@ -363,6 +363,7 @@ function tokenForm() {
     el("p", { class: "small soft" }, "Create a private account or sign in. Your tasks and saved memory are scoped to your account."),
     el("label", { for: "account-email" }, "Email"), email,
     el("label", { for: "account-password" }, "Password"), password,
+    el("p", { class: "small soft" }, "New accounts need a password of at least 12 characters."),
     signIn, register);
   const demo = el("details", { class: "task-history-detail development-access" },
     el("summary", null, "Development access (optional)"),
