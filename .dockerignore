@@ -1,0 +1,14 @@
+.git
+.env
+*.db
+tests
+__pycache__
+*.zip
+backups/
+secrets/
+.pytest_cache/
+.coverage
+README.md
+docs/
+benchmark/
+examples/

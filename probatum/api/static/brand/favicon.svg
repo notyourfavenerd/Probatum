@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
+  <title id="title">Probatum favicon</title>
+  <desc id="desc">A distinctive Probatum P monogram crossed by a copper orbital line with a four-point star.</desc>
+  <rect width="512" height="512" rx="112" fill="#193A31"/>
+  <path d="M136 452V60H293C411 60 472 126 472 235C472 343 400 407 292 407H245V452H136ZM245 325H291C341 325 368 297 368 238C368 183 340 153 291 153H245V325Z" fill="#F4EEE3" fill-rule="evenodd"/>
+  <path d="M48 322C125 255 222 229 310 184C370 153 416 111 452 60C434 119 392 164 338 201C255 259 159 297 79 344C61 354 43 338 48 322Z" fill="#C7784D"/>
+  <path d="M330 214L338 232L356 240L338 248L330 266L322 248L304 240L322 232Z" fill="#C7784D"/>
+</svg>

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="250" viewBox="0 0 1040 250" role="img" aria-labelledby="title desc">
+  <title id="title">Probatum — Intelligence, made accountable</title>
+  <desc id="desc">Probatum wordmark with its ribbon P symbol, copper orbit and four-point star.</desc>
+  <g transform="translate(10 1) scale(.47)">
+    <path d="M136 452V60H293C411 60 472 126 472 235C472 343 400 407 292 407H245V452H136ZM245 325H291C341 325 368 297 368 238C368 183 340 153 291 153H245V325Z" fill="#242722" fill-rule="evenodd"/>
+    <path d="M48 322C125 255 222 229 310 184C370 153 416 111 452 60C434 119 392 164 338 201C255 259 159 297 79 344C61 354 43 338 48 322Z" fill="#242722"/>
+    <path d="M330 214L338 232L356 240L338 248L330 266L322 248L304 240L322 232Z" fill="#242722"/>
+  </g>
+  <path d="M258 34V214" stroke="#242722" stroke-width="2" opacity=".82"/>
+  <text x="310" y="132" fill="#242722" font-family="Georgia, 'Iowan Old Style', 'Times New Roman', serif" font-size="112" font-weight="600" letter-spacing="-5">Probatum</text>
+  <text x="318" y="184" fill="#242722" font-family="Aptos, 'Segoe UI', Arial, sans-serif" font-size="27" font-style="italic" letter-spacing="3.2">Intelligence, made accountable.</text>
+</svg>

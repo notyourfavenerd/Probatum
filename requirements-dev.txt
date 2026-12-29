@@ -1,0 +1,4 @@
+-r requirements.txt
+httpx
+pytest>=8,<10
+reportlab>=4,<6

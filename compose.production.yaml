@@ -1,0 +1,163 @@
+name: probatum-production
+
+services:
+  postgres:
+    image: ${POSTGRES_IMAGE:-probatum-postgres:16-alpine}
+    build:
+      context: .
+      dockerfile: Dockerfile.postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-probatum}
+      POSTGRES_USER: ${POSTGRES_USER:-probatum}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set a strong POSTGRES_PASSWORD in .env}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - postgres-tls:/var/lib/postgresql/tls
+      - ./backups:/backups
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 10s
+    networks: [probatum-private]
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: ${PROBATUM_IMAGE:-probatum:0.21.0-alpha.1}
+    restart: unless-stopped
+    command: ["uvicorn", "probatum.api:create_app", "--factory", "--host", "0.0.0.0", "--port", "8000", "--workers", "1"]
+    environment: &probatum-env
+      PROBATUM_ENV: ${PROBATUM_ENV:-production}
+      PROBATUM_DB: postgresql://${POSTGRES_USER:-probatum}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-probatum}?sslmode=verify-full&sslrootcert=/run/secrets/postgres-tls/server.crt
+      PROBATUM_ALLOWED_HOSTS: ${PROBATUM_ALLOWED_HOSTS:-localhost,127.0.0.1}
+      PROBATUM_CORS_ORIGINS: ${PROBATUM_CORS_ORIGINS:-}
+      PROBATUM_AUTH_SECRET: ${PROBATUM_AUTH_SECRET:-}
+      PROBATUM_AUTH_SECRET_FILE: ${PROBATUM_AUTH_SECRET_FILE:-}
+      PROBATUM_TOKEN: ""
+      PROBATUM_ADMIN_USER_IDS: ${PROBATUM_ADMIN_USER_IDS:-}
+      PROBATUM_INLINE_JOBS: "0"
+      PROBATUM_OBJECT_STORE: ${PROBATUM_OBJECT_STORE:-local}
+      PROBATUM_OBJECT_STORE_ROOT: /data/probatum-objects
+      PROBATUM_OBJECT_SIGNING_SECRET: ${PROBATUM_OBJECT_SIGNING_SECRET:-}
+      PROBATUM_OBJECT_SIGNING_SECRET_FILE: ${PROBATUM_OBJECT_SIGNING_SECRET_FILE:-}
+      PROBATUM_LOCAL_OBJECT_STORE_ENCRYPTED: ${PROBATUM_LOCAL_OBJECT_STORE_ENCRYPTED:-0}
+      PROBATUM_S3_SERVER_SIDE_ENCRYPTION: ${PROBATUM_S3_SERVER_SIDE_ENCRYPTION:-AES256}
+      PROBATUM_S3_KMS_KEY_ID: ${PROBATUM_S3_KMS_KEY_ID:-}
+      PROBATUM_S3_KMS_KEY_ID_FILE: ${PROBATUM_S3_KMS_KEY_ID_FILE:-}
+      PROBATUM_S3_ENDPOINT_URL: ${PROBATUM_S3_ENDPOINT_URL:-}
+      PROBATUM_S3_REGION: ${PROBATUM_S3_REGION:-us-east-1}
+      PROBATUM_S3_BUCKET: ${PROBATUM_S3_BUCKET:-}
+      PROBATUM_S3_PREFIX: ${PROBATUM_S3_PREFIX:-probatum}
+      PROBATUM_S3_ACCESS_KEY: ${PROBATUM_S3_ACCESS_KEY:-}
+      PROBATUM_S3_ACCESS_KEY_FILE: ${PROBATUM_S3_ACCESS_KEY_FILE:-}
+      PROBATUM_S3_SECRET_KEY: ${PROBATUM_S3_SECRET_KEY:-}
+      PROBATUM_S3_SECRET_KEY_FILE: ${PROBATUM_S3_SECRET_KEY_FILE:-}
+      PROBATUM_BACKUP_S3_BUCKET: ${PROBATUM_BACKUP_S3_BUCKET:-}
+      PROBATUM_BACKUP_S3_PREFIX: ${PROBATUM_BACKUP_S3_PREFIX:-probatum-backups}
+      PROBATUM_JOB_LEASE_SECONDS: ${PROBATUM_JOB_LEASE_SECONDS:-120}
+      PROBATUM_WORKER_POLL_SECONDS: ${PROBATUM_WORKER_POLL_SECONDS:-1}
+      PROBATUM_MAX_WORKER_CONCURRENCY: ${PROBATUM_MAX_WORKER_CONCURRENCY:-20}
+      PROBATUM_MAX_GLOBAL_QUEUED_JOBS: ${PROBATUM_MAX_GLOBAL_QUEUED_JOBS:-5000}
+      PROBATUM_MAX_TENANT_QUEUED_JOBS: ${PROBATUM_MAX_TENANT_QUEUED_JOBS:-500}
+      PROBATUM_MAX_TASK_CONCURRENCY: ${PROBATUM_MAX_TASK_CONCURRENCY:-3}
+      PROBATUM_MAX_JOB_RUNTIME_SECONDS: ${PROBATUM_MAX_JOB_RUNTIME_SECONDS:-7200}
+      PROBATUM_MAX_USER_JOB_ENQUEUES: ${PROBATUM_MAX_USER_JOB_ENQUEUES:-500}
+      PROBATUM_MAX_USER_MODEL_CALLS: ${PROBATUM_MAX_USER_MODEL_CALLS:-2000}
+      PROBATUM_MAX_USER_MODEL_TOKENS: ${PROBATUM_MAX_USER_MODEL_TOKENS:-2000000}
+      PROBATUM_MAX_USER_STORAGE_INGEST_BYTES: ${PROBATUM_MAX_USER_STORAGE_INGEST_BYTES:-1073741824}
+      PRIMARY_BASE_URL: ${PRIMARY_BASE_URL:?Set PRIMARY_BASE_URL in .env}
+      PRIMARY_API_KEY: ${PRIMARY_API_KEY:-}
+      PRIMARY_API_KEY_FILE: ${PRIMARY_API_KEY_FILE:-}
+      PRIMARY_MODEL: ${PRIMARY_MODEL:?Set PRIMARY_MODEL in .env}
+      EVAL_BASE_URL: ${EVAL_BASE_URL:-}
+      EVAL_API_KEY: ${EVAL_API_KEY:-}
+      EVAL_API_KEY_FILE: ${EVAL_API_KEY_FILE:-}
+      EVAL_MODEL: ${EVAL_MODEL:-}
+      PANEL_API_KEY: ${PANEL_API_KEY:-}
+      PANEL_API_KEY_FILE: ${PANEL_API_KEY_FILE:-}
+      BLIND_BASE_URL: ${BLIND_BASE_URL:-}
+      BLIND_API_KEY: ${BLIND_API_KEY:-}
+      BLIND_API_KEY_FILE: ${BLIND_API_KEY_FILE:-}
+      BLIND_MODEL: ${BLIND_MODEL:-}
+      PRIMARY_AUTH_HEADER: ${PRIMARY_AUTH_HEADER:-Authorization}
+      PRIMARY_AUTH_SCHEME: ${PRIMARY_AUTH_SCHEME:-Bearer}
+      EVAL_AUTH_HEADER: ${EVAL_AUTH_HEADER:-Authorization}
+      EVAL_AUTH_SCHEME: ${EVAL_AUTH_SCHEME:-Bearer}
+      BLIND_AUTH_HEADER: ${BLIND_AUTH_HEADER:-Authorization}
+      BLIND_AUTH_SCHEME: ${BLIND_AUTH_SCHEME:-Bearer}
+      PANEL_AUTH_HEADER: ${PANEL_AUTH_HEADER:-Authorization}
+      PANEL_AUTH_SCHEME: ${PANEL_AUTH_SCHEME:-Bearer}
+      FALLBACK_AUTH_HEADER: ${FALLBACK_AUTH_HEADER:-Authorization}
+      FALLBACK_AUTH_SCHEME: ${FALLBACK_AUTH_SCHEME:-Bearer}
+      PRIMARY_OUTPUT_PARAMETER: ${PRIMARY_OUTPUT_PARAMETER:-max_tokens}
+      EVAL_OUTPUT_PARAMETER: ${EVAL_OUTPUT_PARAMETER:-max_tokens}
+      BLIND_OUTPUT_PARAMETER: ${BLIND_OUTPUT_PARAMETER:-max_tokens}
+      PANEL_OUTPUT_PARAMETER: ${PANEL_OUTPUT_PARAMETER:-max_tokens}
+      FALLBACK_OUTPUT_PARAMETER: ${FALLBACK_OUTPUT_PARAMETER:-max_tokens}
+      PANEL_BASE_URL: ${PANEL_BASE_URL:-}
+      PANEL_MODEL: ${PANEL_MODEL:-}
+      FALLBACK_BASE_URL: ${FALLBACK_BASE_URL:-}
+      FALLBACK_API_KEY: ${FALLBACK_API_KEY:-}
+      FALLBACK_API_KEY_FILE: ${FALLBACK_API_KEY_FILE:-}
+      FALLBACK_MODEL: ${FALLBACK_MODEL:-}
+      PRIMARY_FALLBACK_MODEL: ${PRIMARY_FALLBACK_MODEL:-}
+      EVAL_FALLBACK_MODEL: ${EVAL_FALLBACK_MODEL:-}
+      FALLBACK_RESPONSE_FORMAT: ${FALLBACK_RESPONSE_FORMAT:-json_object}
+      PROBATUM_ROUTING_ENABLED: ${PROBATUM_ROUTING_ENABLED:-1}
+      PROBATUM_FALLBACK_MAX_ATTEMPTS: ${PROBATUM_FALLBACK_MAX_ATTEMPTS:-2}
+      PROBATUM_PRIMARY_FALLBACK_MAX_OUTPUT_TOKENS: ${PROBATUM_PRIMARY_FALLBACK_MAX_OUTPUT_TOKENS:-${PROBATUM_FALLBACK_MAX_OUTPUT_TOKENS:-8192}}
+      PROBATUM_EVAL_FALLBACK_MAX_OUTPUT_TOKENS: ${PROBATUM_EVAL_FALLBACK_MAX_OUTPUT_TOKENS:-${PROBATUM_FALLBACK_MAX_OUTPUT_TOKENS:-4096}}
+      PROBATUM_CLIENT_IP_HEADER: ${PROBATUM_CLIENT_IP_HEADER:-}
+      TAVILY_API_KEY: ${TAVILY_API_KEY:-}
+      TAVILY_API_KEY_FILE: ${TAVILY_API_KEY_FILE:-}
+      PROBATUM_REQUIRE_MALWARE_SCAN: ${PROBATUM_REQUIRE_MALWARE_SCAN:-1}
+      PROBATUM_CLAMSCAN_PATH: ${PROBATUM_CLAMSCAN_PATH:-/usr/local/bin/probatum-clamscan}
+      PROBATUM_ENABLE_OCR: ${PROBATUM_ENABLE_OCR:-0}
+      PROBATUM_ENABLE_LLM_PLANNER: ${PROBATUM_ENABLE_LLM_PLANNER:-1}
+    volumes:
+      - probatum-data:/data
+      - postgres-tls:/run/secrets/postgres-tls:ro
+      - ${PROBATUM_SECRETS_DIR:-./secrets}:/run/secrets/probatum:ro
+      - ./backups:/backups
+    ports:
+      - "${PROBATUM_BIND_ADDRESS:-127.0.0.1}:${PROBATUM_PORT:-8000}:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/ready', timeout=3).read()"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 180s
+    networks: [probatum-private]
+
+  worker:
+    image: ${PROBATUM_IMAGE:-probatum:0.21.0-alpha.1}
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    command: ["python", "-m", "probatum.workers.run"]
+    environment: *probatum-env
+    volumes:
+      - probatum-data:/data
+      - postgres-tls:/run/secrets/postgres-tls:ro
+      - ${PROBATUM_SECRETS_DIR:-./secrets}:/run/secrets/probatum:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks: [probatum-private]
+
+volumes:
+  postgres-data:
+  postgres-tls:
+  probatum-data:
+
+networks:
+  probatum-private:
+    driver: bridge

@@ -1,0 +1,14 @@
+.env
+*.db
+__pycache__/
+
+backups/
+
+# Host-mounted production runtime secrets
+secrets/
+.venv/
+venv/
+probatum-objects/
+.pytest_cache/
+.coverage
+.ruff_cache/

@@ -1,0 +1,6 @@
+FROM postgres:16-alpine
+RUN apk add --no-cache openssl
+COPY scripts/postgres-tls-entrypoint.sh /usr/local/bin/probatum-postgres-tls-entrypoint
+RUN chmod 0755 /usr/local/bin/probatum-postgres-tls-entrypoint
+ENTRYPOINT ["/usr/local/bin/probatum-postgres-tls-entrypoint"]
+CMD ["postgres"]
