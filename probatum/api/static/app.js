@@ -35,6 +35,19 @@ function el(tag, attrs, ...kids) {
 }
 const section = (title, ...kids) => el("section", null, el("h2", null, title), ...kids);
 const say = (t) => { const m = $("#msg"); m.hidden = !t; m.textContent = t || ""; };
+function errorText(value, fallback = "Something went wrong") {
+  if (typeof value === "string" && value.trim()) return value;
+  if (Array.isArray(value)) {
+    const messages = value.map((item) => {
+      if (typeof item === "string") return item;
+      if (item && typeof item === "object") return item.msg || item.message || item.detail || JSON.stringify(item);
+      return String(item);
+    }).filter(Boolean);
+    if (messages.length) return messages.join("; ");
+  }
+  if (value && typeof value === "object") return value.message || value.detail || JSON.stringify(value);
+  return fallback;
+}
 
 async function api(path, method = "GET", body) {
   let r;
@@ -62,7 +75,7 @@ async function uploadDocument(path, file, targetLabel, reload = true) {
   }
   const data = await response.json().catch(() => ({}));
   if (!response.ok) {
-    const error = data.error || data.detail || `Upload to ${targetLabel} failed.`;
+    const error = errorText(data.error ?? data.detail, `Upload to ${targetLabel} failed.`);
     say(error);
     if (reload) await load();
     return { ok: false, error, data };
@@ -101,7 +114,7 @@ async function act(path, body, method = "POST", progressMessage = "") {
     say(progressMessage);
     const r = await api(path, method, body);
     if (r.status === 401) say("Your session expired or is no longer valid. Please sign in again.");
-    else if (!r.ok) say((r.data.error || "Something went wrong") + (r.data.retry ? " Your work is saved. Try again." : ""));
+    else if (!r.ok) say(errorText(r.data.error ?? r.data.detail) + (r.data.retry ? " Your work is saved. Try again." : ""));
     // Intake is persisted before the model drafts intent. A provider failure can
     // therefore return 503 with a durable task_id; keep that task reachable.
     if (r.data.task_id && (path === "/tasks" || path.endsWith("/invoke"))) {
@@ -129,7 +142,7 @@ async function load() {
     // stale screen. Keep the last saved UI visible and retry with backoff.
     say(r.status === 0 || r.status >= 500
       ? "Connection interrupted. Your saved task is safe; Probatum is trying to reconnect."
-      : (r.data.error || "Could not load this task. Please retry."));
+      : errorText(r.data.error ?? r.data.detail, "Could not load this task. Please retry."));
     if (r.status === 0 || r.status >= 500) {
       loadRetryCount = Math.min(loadRetryCount + 1, 5);
       const delay = Math.min(30000, 2000 * (2 ** (loadRetryCount - 1)));
@@ -367,7 +380,7 @@ async function accountRequest(path, email, password, buttons = []) {
     const response = await fetch(path, { method: "POST", headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ email: email.trim(), password }) });
     const data = await response.json().catch(() => ({}));
-    if (!response.ok) return say(data.error || data.detail || "Unable to authenticate.");
+    if (!response.ok) return say(errorText(data.error ?? data.detail, "Unable to authenticate."));
     token = data.access_token;
     sessionStorage.setItem("probatum_token", token);
     sessionStorage.setItem("probatum_user", JSON.stringify(data.user || {}));
