@@ -26,6 +26,7 @@ from probatum.api.schemas import (Confirm, File, Finalize, Login, MemoryCreate, 
                              TenantMemberRole, TaskSharing, ProjectMemberAdd)
 from probatum.api.auth import AuthManager, owner_id
 from probatum.api.limits import BodyLimit
+from probatum.api.messages import plain_message
 from probatum.context.research_agent import research
 from probatum.kernel.budget import BudgetedModel
 from probatum.security.secrets import load_secret, redact_text
@@ -275,7 +276,7 @@ def create_app(model: Model | None = None, db: str | None = None, token: str | N
         # Pydantic v2 validation errors can contain the rejected input; never
         # echo passwords, recovery codes, access tokens or uploaded data.
         return JSONResponse({"detail": [{"loc": list(item.get("loc", ())),
-            "msg": redact_text(str(item.get("msg", "invalid input"))),
+            "msg": redact_text(plain_message(item)),
             "type": item.get("type", "value_error")} for item in exc.errors()]}, status_code=422)
 
     @app.get("/health")
