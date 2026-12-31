@@ -83,6 +83,7 @@ def main(argv=None):
            "note": "Curated finite-sample benchmark. Wilson intervals describe sampling uncertainty only; they do not make this fixture set representative.",
            "rows": rows, "summary": summarize(rows)}
     path = CASES.parent / "results" / f"{datetime.now():%Y%m%d-%H%M%S}.json"
+    path.parent.mkdir(exist_ok=True)
     path.write_text(json.dumps(out, indent=1))
     for s in out["summary"]:
         print(s)
