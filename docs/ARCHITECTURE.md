@@ -98,7 +98,7 @@ An optional model-assisted planner can propose a graph, but its proposal must re
 
 The `reasoned_answer` path is intentionally separate from the source-grounded families. It allows a user to continue without sources, but the resulting answer must not be interpreted as evidence-backed research.
 
-## 5a. What to inspect during judging
+## 5a. Demo-to-code map
 
 The two-task demo maps to the architecture as follows:
 
