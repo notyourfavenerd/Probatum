@@ -68,7 +68,7 @@ window.fetch=async (url,opts={})=>{
                 page.get_by_role("heading", name="Task history").wait_for()
                 page.get_by_role("button", name="Overview", exact=True).click()
                 page.get_by_role("heading", name="Make AI work inspectable.").wait_for()
-                page.get_by_text("Explore the five-step judge walkthrough").click()
+                page.get_by_text("Explore the five-step walkthrough").click()
                 self.assertTrue(page.get_by_text("Follow execution and recovery").is_visible())
                 page.get_by_role("button", name="Workflows", exact=True).click()
                 page.get_by_role("heading", name="Reusable workflows").wait_for()
