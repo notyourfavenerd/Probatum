@@ -103,7 +103,7 @@ The model can generate task content and structured evaluation responses. Applica
 
 ## How to reproduce the controlled fault
 
-The browser demo exposes a development-only fault selector after the task is ready to run. Select `Add one unsupported claim` and run the task.
+The browser demo exposes a demonstration fault selector after the task is ready to run. Select `Add one unsupported claim` and run the task.
 
 The API request shape is:
 
