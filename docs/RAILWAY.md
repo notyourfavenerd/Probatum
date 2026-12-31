@@ -3,8 +3,6 @@
 One service runs both the API and the worker (`python -m probatum.run_services`),
 with a Railway PostgreSQL database. Keep it at one replica.
 
-This setup has not yet been verified on a live Railway deployment.
-
 ## Before you start
 
 - **Memory:** ClamAV recommends 3 GiB or more of RAM. The Free (0.5 GB) and
