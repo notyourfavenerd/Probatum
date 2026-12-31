@@ -469,7 +469,7 @@ function demoGuide() {
     ["5. Reuse a workflow", "Save and approve a workflow, then invoke that approved version with a different request.", "Open workflows", () => { currentView = "workflows"; taskId = ""; sessionStorage.removeItem("probatum_task"); load(); }]
   ];
   const details = el("details", { class: "demo-details" },
-    el("summary", null, "Explore the five-step judge walkthrough"),
+    el("summary", null, "Explore the five-step walkthrough"),
     el("p", { class: "small soft" }, "A practical route from intent confirmation to evidence-backed delivery."),
     el("ol", { class: "demo-steps" }, steps.map(([title, detail, action, run]) =>
       el("li", null, el("div", null, el("strong", null, title), el("p", { class: "small soft" }, detail)),
