@@ -160,7 +160,7 @@ summary { cursor:pointer; font-weight:650; }
 progress { width:100%; height:.6rem; accent-color:var(--brand); }
 .meter-card.high progress { accent-color:var(--bad); }
 
-/* v0.24.1 hackathon polish: clearer hierarchy, compact overview and task journey. */
+/* Layout: clearer hierarchy, compact overview and task journey. */
 :root {
   --paper: #f6f7fb;
   --surface: #ffffff;
