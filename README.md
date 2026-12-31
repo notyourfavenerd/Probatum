@@ -327,3 +327,4 @@ See [Benchmark Methodology](docs/BENCHMARKS.md) for the fixture design, measures
 - [Demo walkthrough](docs/DEMO.md) — follow the two-task technical walkthrough and map each screen to the capability it proves.
 
 ---
+**Release:** `0.24.2-alpha.3`
